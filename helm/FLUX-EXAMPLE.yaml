@@ -10,7 +10,7 @@ spec:
   interval: 10m
   url: https://github.com/meloos/shelly-prometheus-exporter
   ref:
-    tag: v1.0.0
+    tag: v1.0.1
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2beta1
 kind: HelmRelease
@@ -29,12 +29,21 @@ spec:
   values:
     image:
       repository: ghcr.io/meloos/shelly-prometheus-exporter
-      tag: "v1.0.0"
+      tag: "v1.0.1"
     config:
       timeoutSeconds: 5
       targets:
         - 192.168.1.20
         - 192.168.1.21
     credentials:
+      # Optional global fallback credentials for all targets
       username: admin
-      password: your-password
+      password: your-default-password
+      # Optional per-target overrides
+      perTarget:
+        "192.168.1.20":
+          username: admin
+          password: device-20-password
+        "192.168.1.21":
+          username: admin
+          password: device-21-password

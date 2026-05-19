@@ -54,6 +54,13 @@ spec:
               name: {{ include "shelly-prometheus-exporter.fullname" . }}
               key: password
         {{- end }}
+        {{- if gt (len .Values.credentials.perTarget) 0 }}
+        - name: SHELLY_TARGET_CREDENTIALS_JSON
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "shelly-prometheus-exporter.fullname" . }}
+              key: target_credentials_json
+        {{- end }}
         livenessProbe:
           httpGet:
             path: /healthz

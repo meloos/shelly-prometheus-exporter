@@ -59,3 +59,14 @@ config:
 credentials:
   username: ""
   password: ""
+  # Optional per-target credentials map.
+  # Each key must match a value from config.targets.
+  # Example:
+  # perTarget:
+  #   "192.168.1.20":
+  #     username: admin
+  #     password: pass-one
+  #   "192.168.1.21":
+  #     username: admin
+  #     password: pass-two
+  perTarget: {}

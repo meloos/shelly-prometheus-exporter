@@ -5,7 +5,7 @@ Prometheus exporter for Shelly Gen2 Plus/Pro PM devices.
 Current scope:
 - Scrape Shelly Gen2 RPC endpoints over HTTP (`/rpc/Shelly.GetDeviceInfo`, `/rpc/Shelly.GetStatus`)
 - Export PM metrics from `switch:<id>` components
-- Support optional HTTP digest authentication (`admin` user)
+- Support optional HTTP digest authentication (`admin` user), both global and per-target
 
 ## Metrics
 
@@ -55,8 +55,22 @@ Power can be derived from energy counters when needed:
 Environment variables:
 - `SHELLY_TARGETS` (required): comma-separated list, example `192.168.1.20,192.168.1.21`
 - `SHELLY_TIMEOUT_SECONDS` (optional, default `5`)
-- `SHELLY_USERNAME` (optional, digest auth)
-- `SHELLY_PASSWORD` (optional, digest auth)
+- `SHELLY_USERNAME` (optional, global fallback digest auth username)
+- `SHELLY_PASSWORD` (optional, global fallback digest auth password)
+- `SHELLY_TARGET_CREDENTIALS_JSON` (optional, per-target digest auth overrides)
+
+Example `SHELLY_TARGET_CREDENTIALS_JSON`:
+
+```json
+{
+  "192.168.1.20": { "username": "admin", "password": "pw-one" },
+  "192.168.1.21": { "username": "admin", "password": "pw-two" }
+}
+```
+
+Credential precedence:
+1. If target exists in `SHELLY_TARGET_CREDENTIALS_JSON`, use those credentials.
+2. Otherwise use global `SHELLY_USERNAME` and `SHELLY_PASSWORD`.
 
 ## Run locally
 
@@ -67,7 +81,8 @@ pip install -r requirements.txt -r requirements-dev.txt
 
 export SHELLY_TARGETS=192.168.1.20,192.168.1.21
 # export SHELLY_USERNAME=admin
-# export SHELLY_PASSWORD=your-password
+# export SHELLY_PASSWORD=your-default-password
+# export SHELLY_TARGET_CREDENTIALS_JSON='{"192.168.1.20":{"username":"admin","password":"pw-one"},"192.168.1.21":{"username":"admin","password":"pw-two"}}'
 
 uvicorn main:app --host 0.0.0.0 --port 9784 --reload
 ```
@@ -90,7 +105,8 @@ Run:
 docker run --rm -p 9784:9784 \
   -e SHELLY_TARGETS=192.168.1.20,192.168.1.21 \
   -e SHELLY_USERNAME=admin \
-  -e SHELLY_PASSWORD=your-password \
+  -e SHELLY_PASSWORD=your-default-password \
+  -e SHELLY_TARGET_CREDENTIALS_JSON='{"192.168.1.20":{"username":"admin","password":"pw-one"}}' \
   shelly-prometheus-exporter:latest
 ```
 
@@ -123,18 +139,18 @@ Because Helm packaging is release-asset based, Flux example uses `GitRepository`
 
 ## Release flow
 
-1. Ensure `helm/shelly-prometheus-exporter/Chart.yaml` has target version (for example `1.0.0`).
+1. Ensure `helm/shelly-prometheus-exporter/Chart.yaml` has target version (for example `1.0.1`).
 2. Commit and push to `main`.
 3. Create and push release tag:
 
 ```bash
-git tag -a v1.0.0 -m "Release v1.0.0"
-git push origin v1.0.0
+git tag -a v1.0.1 -m "Release v1.0.1"
+git push origin v1.0.1
 ```
 
 After tag push:
-- Docker image: `ghcr.io/<owner>/shelly-prometheus-exporter:v1.0.0`
-- Helm chart asset attached to GitHub Release: `shelly-prometheus-exporter-1.0.0.tgz`
+- Docker image: `ghcr.io/<owner>/shelly-prometheus-exporter:v1.0.1`
+- Helm chart asset attached to GitHub Release: `shelly-prometheus-exporter-1.0.1.tgz`
 
 ## Prometheus scrape config example
 

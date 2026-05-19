@@ -6,7 +6,7 @@ from prometheus_client import CollectorRegistry, CONTENT_TYPE_LATEST, generate_l
 from shelly_exporter.collector import ShellyCollector
 from shelly_exporter.config import get_settings
 
-app = FastAPI(title="Shelly Gen2 Prometheus Exporter", version="1.0.0")
+app = FastAPI(title="Shelly Gen2 Prometheus Exporter", version="1.0.1")
 
 settings = get_settings()
 registry = CollectorRegistry(auto_describe=True)

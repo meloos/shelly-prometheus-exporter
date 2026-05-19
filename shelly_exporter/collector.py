@@ -137,11 +137,14 @@ class ShellyCollector:
 
         for target in self.settings.targets:
             started = time.perf_counter()
+            target_creds = self.settings.target_credentials.get(target)
+            username = target_creds.username if target_creds else self.settings.username
+            password = target_creds.password if target_creds else self.settings.password
             client = ShellyClient(
                 target=target,
                 timeout_seconds=self.settings.timeout_seconds,
-                username=self.settings.username,
-                password=self.settings.password,
+                username=username,
+                password=password,
             )
 
             try:
