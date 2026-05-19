@@ -21,9 +21,13 @@ Per-switch PM metrics:
 - `shelly_switch_current_amperes{target,switch_id}`
 - `shelly_switch_frequency_hz{target,switch_id}`
 - `shelly_switch_power_factor_ratio{target,switch_id}`
-- `shelly_switch_energy_watt_hours{target,switch_id}`
-- `shelly_switch_returned_energy_watt_hours{target,switch_id}`
+- `shelly_switch_energy_joules_total{target,switch_id}`
+- `shelly_switch_returned_energy_joules_total{target,switch_id}`
 - `shelly_switch_temperature_celsius{target,switch_id}`
+
+Notes on metric conventions:
+- Energy totals are exposed as counters in base unit joules (converted from Shelly Wh counters).
+- Instantaneous values (power, voltage, current, frequency, power factor, temperature) are gauges.
 
 ## Configuration
 
@@ -44,7 +48,7 @@ export SHELLY_TARGETS=192.168.1.20,192.168.1.21
 # export SHELLY_USERNAME=admin
 # export SHELLY_PASSWORD=your-password
 
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn main:app --host 0.0.0.0 --port 9784 --reload
 ```
 
 Endpoints:
@@ -62,7 +66,7 @@ docker build -t shelly-prometheus-exporter:latest .
 Run:
 
 ```bash
-docker run --rm -p 8000:8000 \
+docker run --rm -p 9784:9784 \
   -e SHELLY_TARGETS=192.168.1.20,192.168.1.21 \
   -e SHELLY_USERNAME=admin \
   -e SHELLY_PASSWORD=your-password \
@@ -118,7 +122,7 @@ scrape_configs:
   - job_name: shelly_exporter
     static_configs:
       - targets:
-          - shelly-prometheus-exporter.monitoring.svc.cluster.local:8000
+          - shelly-prometheus-exporter.monitoring.svc.cluster.local:9784
 ```
 
 ## References

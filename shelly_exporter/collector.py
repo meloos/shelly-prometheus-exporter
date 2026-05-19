@@ -3,7 +3,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from prometheus_client.core import GaugeMetricFamily
+from prometheus_client.core import CounterMetricFamily, GaugeMetricFamily
 
 from shelly_exporter.client import ShellyApiError, ShellyClient
 from shelly_exporter.config import Settings
@@ -119,14 +119,14 @@ class ShellyCollector:
             "Measured power factor ratio.",
             labels=switch_labels,
         )
-        switch_energy = GaugeMetricFamily(
-            "shelly_switch_energy_watt_hours",
-            "Total active energy counter reported by Shelly (Wh).",
+        switch_energy = CounterMetricFamily(
+            "shelly_switch_energy_joules_total",
+            "Total active energy consumed in joules.",
             labels=switch_labels,
         )
-        switch_returned_energy = GaugeMetricFamily(
-            "shelly_switch_returned_energy_watt_hours",
-            "Total returned active energy counter reported by Shelly (Wh).",
+        switch_returned_energy = CounterMetricFamily(
+            "shelly_switch_returned_energy_joules_total",
+            "Total active energy returned in joules.",
             labels=switch_labels,
         )
         switch_temperature = GaugeMetricFamily(
@@ -170,9 +170,9 @@ class ShellyCollector:
                     if sw.pf is not None:
                         switch_power_factor.add_metric(labels, sw.pf)
                     if sw.aenergy_total is not None:
-                        switch_energy.add_metric(labels, sw.aenergy_total)
+                        switch_energy.add_metric(labels, sw.aenergy_total * 3600.0)
                     if sw.ret_aenergy_total is not None:
-                        switch_returned_energy.add_metric(labels, sw.ret_aenergy_total)
+                        switch_returned_energy.add_metric(labels, sw.ret_aenergy_total * 3600.0)
                     if sw.temperature_c is not None:
                         switch_temperature.add_metric(labels, sw.temperature_c)
 
