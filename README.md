@@ -1,0 +1,129 @@
+# Shelly Prometheus Exporter
+
+Prometheus exporter for Shelly Gen2 Plus/Pro PM devices.
+
+Current scope:
+- Scrape Shelly Gen2 RPC endpoints over HTTP (`/rpc/Shelly.GetDeviceInfo`, `/rpc/Shelly.GetStatus`)
+- Export PM metrics from `switch:<id>` components
+- Support optional HTTP digest authentication (`admin` user)
+
+## Metrics
+
+Core target metrics:
+- `shelly_scrape_success{target}`
+- `shelly_scrape_duration_seconds{target}`
+- `shelly_device_info{target,device_id,model,app,firmware_version,generation}`
+
+Per-switch PM metrics:
+- `shelly_switch_output{target,switch_id}`
+- `shelly_switch_active_power_watts{target,switch_id}`
+- `shelly_switch_voltage_volts{target,switch_id}`
+- `shelly_switch_current_amperes{target,switch_id}`
+- `shelly_switch_frequency_hz{target,switch_id}`
+- `shelly_switch_power_factor_ratio{target,switch_id}`
+- `shelly_switch_energy_watt_hours{target,switch_id}`
+- `shelly_switch_returned_energy_watt_hours{target,switch_id}`
+- `shelly_switch_temperature_celsius{target,switch_id}`
+
+## Configuration
+
+Environment variables:
+- `SHELLY_TARGETS` (required): comma-separated list, example `192.168.1.20,192.168.1.21`
+- `SHELLY_TIMEOUT_SECONDS` (optional, default `5`)
+- `SHELLY_USERNAME` (optional, digest auth)
+- `SHELLY_PASSWORD` (optional, digest auth)
+
+## Run locally
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+
+export SHELLY_TARGETS=192.168.1.20,192.168.1.21
+# export SHELLY_USERNAME=admin
+# export SHELLY_PASSWORD=your-password
+
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Endpoints:
+- `GET /healthz`
+- `GET /metrics`
+
+## Docker
+
+Build:
+
+```bash
+docker build -t shelly-prometheus-exporter:latest .
+```
+
+Run:
+
+```bash
+docker run --rm -p 8000:8000 \
+  -e SHELLY_TARGETS=192.168.1.20,192.168.1.21 \
+  -e SHELLY_USERNAME=admin \
+  -e SHELLY_PASSWORD=your-password \
+  shelly-prometheus-exporter:latest
+```
+
+## CI/CD
+
+- CI workflow: `.github/workflows/ci.yml`
+- Docker publish workflow: `.github/workflows/docker-publish.yml`
+- Helm publish workflow: `.github/workflows/helm-publish.yml`
+
+Behavior:
+- Push/PR runs syntax checks and tests.
+- Push to `main` publishes Docker image tags to GHCR.
+- Tag `v*` publishes Docker release tags and uploads Helm chart package to GitHub Release assets.
+
+## Helm Chart
+
+Chart location: `helm/shelly-prometheus-exporter`
+
+Local package:
+
+```bash
+helm package ./helm/shelly-prometheus-exporter
+```
+
+## Flux Example
+
+See `helm/FLUX-EXAMPLE.yaml`.
+
+Because Helm packaging is release-asset based, Flux example uses `GitRepository` + chart path.
+
+## Release flow
+
+1. Ensure `helm/shelly-prometheus-exporter/Chart.yaml` has target version (for example `1.0.0`).
+2. Commit and push to `main`.
+3. Create and push release tag:
+
+```bash
+git tag -a v1.0.0 -m "Release v1.0.0"
+git push origin v1.0.0
+```
+
+After tag push:
+- Docker image: `ghcr.io/<owner>/shelly-prometheus-exporter:v1.0.0`
+- Helm chart asset attached to GitHub Release: `shelly-prometheus-exporter-1.0.0.tgz`
+
+## Prometheus scrape config example
+
+```yaml
+scrape_configs:
+  - job_name: shelly_exporter
+    static_configs:
+      - targets:
+          - shelly-prometheus-exporter.monitoring.svc.cluster.local:8000
+```
+
+## References
+
+- Shelly Gen2 RPC Protocol: https://shelly-api-docs.shelly.cloud/gen2/General/RPCProtocol
+- Shelly `Switch` component: https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Switch
+- Shelly `Shelly.GetStatus` / `Shelly.GetDeviceInfo`: https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Shelly
+- Prometheus exporter best practices: https://prometheus.io/docs/instrumenting/writing_exporters/

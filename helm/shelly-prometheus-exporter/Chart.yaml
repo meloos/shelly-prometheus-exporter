@@ -1,0 +1,16 @@
+apiVersion: v2
+name: shelly-prometheus-exporter
+description: Prometheus exporter for Shelly Gen2 Plus/Pro PM devices
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - shelly
+  - prometheus
+  - exporter
+home: https://github.com/meloos/shelly-prometheus-exporter
+sources:
+  - https://github.com/meloos/shelly-prometheus-exporter
+maintainers:
+  - name: Michal Lemke
+    email: contact@michallemke.com
