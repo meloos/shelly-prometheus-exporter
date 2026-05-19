@@ -29,6 +29,27 @@ Notes on metric conventions:
 - Energy totals are exposed as counters in base unit joules (converted from Shelly Wh counters).
 - Instantaneous values (power, voltage, current, frequency, power factor, temperature) are gauges.
 
+### Why joules and how to convert
+
+Prometheus naming guidelines recommend base SI units. For energy that means joules,
+so this exporter keeps canonical cumulative energy as:
+
+- `shelly_switch_energy_joules_total`
+- `shelly_switch_returned_energy_joules_total`
+
+This keeps units unambiguous and aligns with common exporter conventions.
+
+If you prefer Wh or kWh in dashboards, convert in PromQL:
+
+- Wh: `shelly_switch_energy_joules_total / 3600`
+- kWh: `shelly_switch_energy_joules_total / 3600000`
+- Returned Wh: `shelly_switch_returned_energy_joules_total / 3600`
+- Returned kWh: `shelly_switch_returned_energy_joules_total / 3600000`
+
+Power can be derived from energy counters when needed:
+
+- W over 5m: `rate(shelly_switch_energy_joules_total[5m])`
+
 ## Configuration
 
 Environment variables:
